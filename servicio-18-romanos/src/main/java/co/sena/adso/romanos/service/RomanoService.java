@@ -26,7 +26,7 @@ public class RomanoService {
             );
         }
 
-        if (numero < 1 || numero > 3999) {
+     if (numero < 1 || numero > 3999) {
             throw new ReglaNegocioException(
                 "FUERA_DE_RANGO",
                 "El numero debe estar entre 1 y 3999"
