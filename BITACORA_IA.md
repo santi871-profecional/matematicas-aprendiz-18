@@ -95,91 +95,51 @@ Pendiente.
 ## 7. Reflexión
 
 ## Desarrollo del simulador 19 – Medidor de rutas
+## Integración real con el aprendiz 19
 
 **Fecha:** 4 de diciembre de 2026.
 
-### Reglas de negocio implementadas
+**Servicio consumido:** Servicio 19 – Geometría analítica.
 
-- La ruta debe contener entre 2 y 30 puntos.
-- Cada punto debe tener sus coordenadas X y Y.
-- La distancia total corresponde a la suma de las distancias de los tramos consecutivos.
-- En caso de empate entre dos tramos, se selecciona el primero.
-- Si la solicitud es inválida, se devuelve un estado 400.
-- Si el proveedor devuelve un error 400, el simulador responde con un estado 422.
-- Si el proveedor no está disponible o supera el tiempo de espera configurado, se responde con un estado 503.
+**Dirección del proveedor:** http://172.20.10.3:8080
 
-### Uso de inteligencia artificial
+**Dirección del simulador:** http://localhost:8081/api/simulador/ruta
 
-**Herramienta utilizada:** ChatGPT.
+### Problemas encontrados durante la integración
 
-Se utilizó la inteligencia artificial como apoyo para desarrollar los DTO, el controlador, la lógica de negocio, el cliente REST, el manejo de excepciones y las pruebas automatizadas.
+Inicialmente se presentó un conflicto porque el puerto 8081 estaba ocupado por una ejecución anterior del simulador. Se identificó el proceso mediante el comando netstat y se detuvo para liberar el puerto.
 
-El código fue revisado y probado antes de subirlo al repositorio.
+Posteriormente, se presentó un error 503 al intentar establecer la comunicación con la dirección IP 172.26.112.1.
 
-### Pruebas realizadas en Postman
+Se verificó nuevamente la dirección IPv4 del compañero y se utilizó la dirección correcta, 172.20.10.3.
 
-| Prueba | Resultado esperado | Resultado obtenido |
-|---|---|---|
-| Ruta válida | 200 | 200 |
-| Solicitud inválida | 400 | 400 |
-| Datos rechazados por el proveedor | 422 | 422 |
-| Proveedor no disponible | 503 | 503 |
+### Resultado de la integración
 
-Las cuatro pruebas fueron exitosas utilizando un proveedor simulado que se ejecutó de manera independiente en el puerto 8090.
+Se realizó una petición POST desde Postman utilizando los siguientes puntos:
 
-### Error identificado en el código generado por IA
+- Punto 1: (0, 0).
+- Punto 2: (3, 4).
+- Punto 3: (3, 10).
 
-Durante la ejecución de las pruebas automatizadas se presentaron 20 errores de compilación debido a un conflicto entre las importaciones de MockRestRequestMatchers y MockMvcResultMatchers.
+Resultados obtenidos:
 
-Ambas clases contenían el método jsonPath, lo cual generaba una ambigüedad.
+- Estado HTTP: 200 OK.
+- Distancia total: 11.0000.
+- Tramo más largo: 2.
+- Tiempo de respuesta: 840 ms.
 
-**Solución aplicada:** reemplazar la importación general de MockRestRequestMatchers por las importaciones específicas requestTo y method.
+La integración fue exitosa y se obtuvo una captura de pantalla como evidencia.
 
-Después de realizar la corrección, se ejecutaron nuevamente las pruebas y se obtuvo BUILD SUCCESS.
+## Verificación de Java 17
 
-### Pruebas automatizadas
+Se configuraron las variables JAVA_HOME y PATH en la terminal para utilizar Java Temurin 17.0.21.1.
 
-Se utilizaron JUnit 5, MockMvc y MockRestServiceServer para comprobar el funcionamiento del simulador sin depender del servicio real del compañero.
+Se ejecutaron nuevamente las pruebas automatizadas del simulador y se obtuvieron nueve pruebas exitosas, cero fallos, cero errores y BUILD SUCCESS.
 
-Resultados:
+## Conclusión final
 
-- Pruebas ejecutadas: 9.
-- Pruebas exitosas: 9.
-- Fallos: 0.
-- Errores: 0.
+Durante el desarrollo de esta actividad aprendí a construir servicios REST, consumir servicios externos, manejar errores, realizar pruebas automatizadas y trabajar con repositorios de GitHub.
 
-### Error intencional
+La inteligencia artificial fue una herramienta de apoyo durante la programación, pero fue necesario revisar, corregir y comprobar el código mediante pruebas.
 
-Se modificó temporalmente la condición compareTo de la clase RutaService, cambiando el operador mayor que (>) por mayor o igual que (>=).
-
-Esta modificación provocó que, cuando dos tramos tenían la misma distancia, se seleccionara el último en lugar del primero.
-
-**Prueba que detectó el error:** seleccionarPrimerTramoEnEmpate.
-
-**Resultado esperado:** 1.
-
-**Resultado obtenido:** 2.
-
-Al ejecutar las pruebas se obtuvo BUILD FAILURE, con un fallo de nueve pruebas ejecutadas.
-
-Posteriormente, se restauró la condición original y se ejecutó el comando mvnw.cmd clean test.
-
-El resultado final fue BUILD SUCCESS, con nueve pruebas exitosas y cero errores.
-
-### Registro de commits
-
-- b6054c2: Implementación del simulador de rutas y consumo del servicio de geometría.
-- 1e4c14e: Pruebas del simulador con JUnit y MockMvc.
-
-Los cambios fueron publicados correctamente en GitHub.
-
-### Reflexión
-
-La inteligencia artificial facilitó el desarrollo del proyecto, pero fue necesario revisar el código y corregir los errores encontrados. Las pruebas permitieron verificar las reglas de negocio y comprobar que el sistema responde correctamente ante diferentes situaciones.
-
-### Actividades pendientes
-
-- Verificar la ejecución con Java 17.
-- Realizar la integración con el servicio real del aprendiz 19.
-- Registrar las evidencias de la integración real.
-- Completar la documentación final de entrega.
+Finalmente, se logró realizar la integración con el servicio real del compañero, obteniendo los resultados esperados.
