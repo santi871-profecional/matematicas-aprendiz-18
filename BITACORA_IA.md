@@ -94,4 +94,92 @@ Pendiente.
 
 ## 7. Reflexión
 
-Pendiente.
+## Desarrollo del simulador 19 – Medidor de rutas
+
+**Fecha:** 4 de diciembre de 2026.
+
+### Reglas de negocio implementadas
+
+- La ruta debe contener entre 2 y 30 puntos.
+- Cada punto debe tener sus coordenadas X y Y.
+- La distancia total corresponde a la suma de las distancias de los tramos consecutivos.
+- En caso de empate entre dos tramos, se selecciona el primero.
+- Si la solicitud es inválida, se devuelve un estado 400.
+- Si el proveedor devuelve un error 400, el simulador responde con un estado 422.
+- Si el proveedor no está disponible o supera el tiempo de espera configurado, se responde con un estado 503.
+
+### Uso de inteligencia artificial
+
+**Herramienta utilizada:** ChatGPT.
+
+Se utilizó la inteligencia artificial como apoyo para desarrollar los DTO, el controlador, la lógica de negocio, el cliente REST, el manejo de excepciones y las pruebas automatizadas.
+
+El código fue revisado y probado antes de subirlo al repositorio.
+
+### Pruebas realizadas en Postman
+
+| Prueba | Resultado esperado | Resultado obtenido |
+|---|---|---|
+| Ruta válida | 200 | 200 |
+| Solicitud inválida | 400 | 400 |
+| Datos rechazados por el proveedor | 422 | 422 |
+| Proveedor no disponible | 503 | 503 |
+
+Las cuatro pruebas fueron exitosas utilizando un proveedor simulado que se ejecutó de manera independiente en el puerto 8090.
+
+### Error identificado en el código generado por IA
+
+Durante la ejecución de las pruebas automatizadas se presentaron 20 errores de compilación debido a un conflicto entre las importaciones de MockRestRequestMatchers y MockMvcResultMatchers.
+
+Ambas clases contenían el método jsonPath, lo cual generaba una ambigüedad.
+
+**Solución aplicada:** reemplazar la importación general de MockRestRequestMatchers por las importaciones específicas requestTo y method.
+
+Después de realizar la corrección, se ejecutaron nuevamente las pruebas y se obtuvo BUILD SUCCESS.
+
+### Pruebas automatizadas
+
+Se utilizaron JUnit 5, MockMvc y MockRestServiceServer para comprobar el funcionamiento del simulador sin depender del servicio real del compañero.
+
+Resultados:
+
+- Pruebas ejecutadas: 9.
+- Pruebas exitosas: 9.
+- Fallos: 0.
+- Errores: 0.
+
+### Error intencional
+
+Se modificó temporalmente la condición compareTo de la clase RutaService, cambiando el operador mayor que (>) por mayor o igual que (>=).
+
+Esta modificación provocó que, cuando dos tramos tenían la misma distancia, se seleccionara el último en lugar del primero.
+
+**Prueba que detectó el error:** seleccionarPrimerTramoEnEmpate.
+
+**Resultado esperado:** 1.
+
+**Resultado obtenido:** 2.
+
+Al ejecutar las pruebas se obtuvo BUILD FAILURE, con un fallo de nueve pruebas ejecutadas.
+
+Posteriormente, se restauró la condición original y se ejecutó el comando mvnw.cmd clean test.
+
+El resultado final fue BUILD SUCCESS, con nueve pruebas exitosas y cero errores.
+
+### Registro de commits
+
+- b6054c2: Implementación del simulador de rutas y consumo del servicio de geometría.
+- 1e4c14e: Pruebas del simulador con JUnit y MockMvc.
+
+Los cambios fueron publicados correctamente en GitHub.
+
+### Reflexión
+
+La inteligencia artificial facilitó el desarrollo del proyecto, pero fue necesario revisar el código y corregir los errores encontrados. Las pruebas permitieron verificar las reglas de negocio y comprobar que el sistema responde correctamente ante diferentes situaciones.
+
+### Actividades pendientes
+
+- Verificar la ejecución con Java 17.
+- Realizar la integración con el servicio real del aprendiz 19.
+- Registrar las evidencias de la integración real.
+- Completar la documentación final de entrega.
